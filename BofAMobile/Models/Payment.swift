@@ -23,6 +23,13 @@ struct P2PRecipient: Codable, Equatable {
     var phone: String?
 
     var displayValue: String { email ?? phone ?? "" }
+
+    /// Ten-digit US number, accepting an optional leading country code 1; nil when the input is not one.
+    static func normalizedUSPhone(_ input: String) -> String? {
+        var digits = input.filter { $0.isASCII && $0.isNumber }
+        if digits.count == 11, digits.hasPrefix("1") { digits.removeFirst() }
+        return digits.count == 10 ? digits : nil
+    }
 }
 
 struct P2PPaymentRequest: Codable {

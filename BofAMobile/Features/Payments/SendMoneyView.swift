@@ -27,7 +27,7 @@ struct SendMoneyView: View {
         let value = recipient.trimmingCharacters(in: .whitespaces)
         switch kind {
         case .email: return value.contains("@") && value.contains(".")
-        case .phone: return value.filter(\.isNumber).count == 10
+        case .phone: return P2PRecipient.normalizedUSPhone(value) != nil
         }
     }
 
@@ -92,7 +92,7 @@ struct SendMoneyView: View {
         guard let amount = amount else { return }
         let value = recipient.trimmingCharacters(in: .whitespaces)
         let target = kind == .email ? P2PRecipient(email: value, phone: nil)
-                                    : P2PRecipient(email: nil, phone: value.filter(\.isNumber))
+                                    : P2PRecipient(email: nil, phone: P2PRecipient.normalizedUSPhone(value))
         submitting = true
         error = nil
         model.sendMoney(from: fromAccount, recipient: target, amount: amount, memo: memo) { result in

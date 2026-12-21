@@ -18,4 +18,18 @@ final class EndpointTests: XCTestCase {
         XCTAssertEqual(request?.url?.port, 8081)
         XCTAssertEqual(request?.url?.path, "/api/v1/payments/payees")
     }
+
+    func testSendMoneyPhoneAcceptsLeadingCountryCode() {
+        XCTAssertEqual(P2PRecipient.normalizedUSPhone("+1 (201) 555-0142"), "2015550142")
+        XCTAssertEqual(P2PRecipient.normalizedUSPhone("1-201-555-0142"), "2015550142")
+        XCTAssertEqual(P2PRecipient.normalizedUSPhone("(201) 555-0142"), "2015550142")
+    }
+
+    func testSendMoneyPhoneRejectsOtherLengthsAndCountryCodes() {
+        XCTAssertNil(P2PRecipient.normalizedUSPhone("555-0142"))
+        XCTAssertNil(P2PRecipient.normalizedUSPhone("+44 20 7946 0958"))
+        XCTAssertNil(P2PRecipient.normalizedUSPhone("2-201-555-0142"))
+        XCTAssertNil(P2PRecipient.normalizedUSPhone("+1 (201) 555-01421"))
+        XCTAssertNil(P2PRecipient.normalizedUSPhone(""))
+    }
 }
