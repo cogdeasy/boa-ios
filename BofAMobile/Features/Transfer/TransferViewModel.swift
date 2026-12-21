@@ -42,8 +42,8 @@ final class TransferViewModel: ObservableObject {
         if fromAccount.isEmpty || toAccount.isEmpty { return "Choose both accounts" }
         if fromAccount == toAccount { return "Choose two different accounts" }
         guard let amount = amount else { return "Enter an amount" }
-        if let source = source, amount > source.availableBalance {
-            return "Amount exceeds available balance of \(source.availableBalance.formatted)"
+        if let source = source, amount > source.ledgerBalance {
+            return "Amount exceeds balance of \(source.ledgerBalance.formatted)"
         }
         return nil
     }
@@ -73,7 +73,6 @@ final class TransferViewModel: ObservableObject {
         memo = ""
         result = nil
         errorMessage = nil
-        idempotencyKey = UUID().uuidString
     }
 
     private func applyDefaults(_ accounts: [Account]) {

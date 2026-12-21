@@ -48,7 +48,7 @@ public struct Money: Equatable, Comparable, Codable, CustomStringConvertible {
     public var apiString: String {
         var value = amount
         var rounded = Decimal()
-        NSDecimalRound(&rounded, &value, 2, .bankers)
+        NSDecimalRound(&rounded, &value, 2, .down)
         return Money.apiFormatter.string(from: rounded as NSDecimalNumber) ?? "0.00"
     }
 

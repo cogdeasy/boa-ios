@@ -23,9 +23,10 @@ final class PaymentsViewModel: ObservableObject {
             if case .success(let payees) = result { self?.payees = payees }
         }
         service.history(cif: cif) { [weak self] result in
-            self?.isLoading = false
             switch result {
-            case .success(let history): self?.history = history
+            case .success(let history):
+                self?.isLoading = false
+                self?.history = history
             case .failure(let error): self?.errorMessage = error.userMessage
             }
         }
