@@ -143,4 +143,28 @@ final class DeepLinkRouterTests: XCTestCase {
         XCTAssertEqual(model.toAccount, savings)
         XCTAssertEqual(model.amountText, "")
     }
+
+    func testReopeningLinkAfterLostResponseDoesNotPostTwice() throws {
+        signIn()
+        let loaded = expectation(description: "accounts loaded")
+        AccountsStore.shared.refresh { _ in loaded.fulfill() }
+        wait(for: [loaded], timeout: 5)
+        let model = TransferViewModel()
+        DeepLinkRouter.shared.handle(reminder)
+        drainNetwork()
+        model.submit()
+        drainNetwork()
+        let afterFirst = try availableBalance(checking)
+        // The transfer posted, but the app never saw the response.
+        model.result = nil
+        model.errorMessage = "The request timed out"
+
+        DeepLinkRouter.shared.handle(reminder)
+        drainNetwork()
+        model.submit()
+        drainNetwork()
+
+        XCTAssertEqual(try availableBalance(checking), afterFirst)
+        XCTAssertNil(model.result)
+    }
 }

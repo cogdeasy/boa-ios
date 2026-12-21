@@ -104,8 +104,14 @@ final class TransferViewModel: ObservableObject {
         prefills.pending = nil
         let own = Set(accounts.map { $0.accountNumber })
         guard own.contains(prefill.fromAccount), own.contains(prefill.toAccount) else { return }
-        reset()
         showConfirm = false
+        // Same transfer as an attempt still awaiting an outcome: keep its idempotency key so a retry
+        // cannot post twice.
+        if result == nil, fromAccount == prefill.fromAccount, toAccount == prefill.toAccount,
+           amount == prefill.amount, memo == (prefill.memo ?? "") {
+            return
+        }
+        reset()
         fromAccount = prefill.fromAccount
         toAccount = prefill.toAccount
         amountText = prefill.amount.apiString
