@@ -50,6 +50,7 @@ final class AppCoordinator {
     }
 
     @objc private func sessionDidEnd() {
+        DeepLinkRouter.shared.discardPending()
         showLogin()
     }
 }
