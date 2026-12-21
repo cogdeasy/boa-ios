@@ -12,13 +12,16 @@ final class TransactionsViewController: UIViewController, UITableViewDataSource,
     private let summaryView = AccountSummaryView()
     private let emptyLabel = UILabel()
 
-    private var transactions: [Transaction] = []
+    private static let pageSize = 50
+
+    private var feed = TransactionFeed()
+    private var loadGeneration = 0
+    private var isLoadingMore = false
     private var searchResults: [Transaction]?
     private var searchTask: URLSessionDataTask?
     private var searchWorkItem: DispatchWorkItem?
-    private var total = 0
 
-    private var rows: [Transaction] { searchResults ?? transactions }
+    private var rows: [Transaction] { searchResults ?? feed.items }
 
     init(account: Account) {
         self.account = account
@@ -73,18 +76,43 @@ final class TransactionsViewController: UIViewController, UITableViewDataSource,
                 self?.summaryView.configure(with: account)
             }
         }
-        service.transactions(accountNumber: account.accountNumber) { [weak self] result in
-            guard let self = self else { return }
+        loadPage(0)
+    }
+
+    private func loadPage(_ page: Int) {
+        if page == 0 {
+            loadGeneration += 1
+        } else if isLoadingMore {
+            return
+        }
+        let generation = loadGeneration
+        isLoadingMore = page > 0
+        updateLoadingFooter()
+        service.transactions(accountNumber: account.accountNumber, page: page, size: Self.pageSize) { [weak self] result in
+            guard let self = self, generation == self.loadGeneration else { return }
+            self.isLoadingMore = false
+            self.updateLoadingFooter()
             self.tableView.refreshControl?.endRefreshing()
             switch result {
             case .success(let page):
-                self.transactions = page.content
-                self.total = page.total
+                self.feed.apply(page)
                 self.tableView.reloadData()
             case .failure(let error):
                 self.showError(error, title: "Couldn't load activity")
             }
         }
+    }
+
+    private func updateLoadingFooter() {
+        guard isLoadingMore else {
+            tableView.tableFooterView = nil
+            return
+        }
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.frame = CGRect(x: 0, y: 0, width: tableView.bounds.width, height: 52)
+        spinner.accessibilityIdentifier = "transactions.loadingMore"
+        spinner.startAnimating()
+        tableView.tableFooterView = spinner
     }
 
     // MARK: - Search
@@ -129,13 +157,18 @@ final class TransactionsViewController: UIViewController, UITableViewDataSource,
         if let results = searchResults {
             return "\(results.count) result\(results.count == 1 ? "" : "s")"
         }
-        return transactions.isEmpty ? nil : "Recent activity"
+        return feed.items.isEmpty ? nil : "Recent activity"
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: TransactionCell.reuseIdentifier, for: indexPath) as! TransactionCell
         cell.configure(with: rows[indexPath.row])
         return cell
+    }
+
+    func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
+        guard searchResults == nil, indexPath.row == feed.items.count - 1, let next = feed.nextPage else { return }
+        loadPage(next)
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {

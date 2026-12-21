@@ -44,7 +44,7 @@ enum MockSeedData {
         backend.seedAccount(MockAccount(accountNumber: MockBackend.suspenseGL, cif: nil, productCode: "GL-SUSP",
                                         nickname: "Payments Suspense", ledger: 0, openedOn: "2009-01-01"))
 
-        backend.seedTransactions(accountNumber: "104000123455", entries: danaChecking)
+        backend.seedTransactions(accountNumber: "104000123455", entries: danaChecking + danaCheckingOlder)
         backend.seedTransactions(accountNumber: "104000123463", entries: danaSavings)
         backend.seedTransactions(accountNumber: "211000048218", entries: [
             Entry(1, 9, "STARBUCKS STORE 11842", .card, "-6.45"),
@@ -117,6 +117,13 @@ enum MockSeedData {
         Entry(28, 10, "RENT PAYMENT HARBOR POINT ACH", .ach, "-2650.00"),
         Entry(30, 12, "INCOMING WIRE REF 20261026-88142", .wire, "1200.00")
     ]
+
+    /// Older card activity so Dana's checking history spans more than one page of 50.
+    static let danaCheckingOlder: [Entry] = (31...75).map { daysAgo in
+        let merchants = ["STARBUCKS STORE 08812", "TRADER JOE'S #507", "CHIPOTLE 2291", "CVS/PHARMACY #04411", "SHELL OIL 57444"]
+        return Entry(daysAgo, 8 + daysAgo % 12, merchants[daysAgo % merchants.count], .card,
+                     "-\(4 + daysAgo % 9).\(10 + daysAgo % 80)")
+    }
 
     static let danaSavings: [Entry] = [
         Entry(5, 3, "INTEREST PAYMENT", .interest, "18.42"),
