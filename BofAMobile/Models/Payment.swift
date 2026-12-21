@@ -26,7 +26,8 @@ struct P2PRecipient: Codable, Equatable {
 
     /// Ten-digit US number, accepting an optional leading country code 1; nil when the input is not one.
     static func normalizedUSPhone(_ input: String) -> String? {
-        var digits = input.filter { $0.isASCII && $0.isNumber }
+        guard input.allSatisfy({ $0.isASCII || !$0.isNumber }) else { return nil }
+        var digits = input.filter(\.isNumber)
         if digits.count == 11, digits.hasPrefix("1") { digits.removeFirst() }
         return digits.count == 10 ? digits : nil
     }

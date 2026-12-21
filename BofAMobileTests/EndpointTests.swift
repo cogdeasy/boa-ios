@@ -32,4 +32,9 @@ final class EndpointTests: XCTestCase {
         XCTAssertNil(P2PRecipient.normalizedUSPhone("+1 (201) 555-01421"))
         XCTAssertNil(P2PRecipient.normalizedUSPhone(""))
     }
+
+    func testSendMoneyPhoneRejectsNonASCIIDigits() {
+        XCTAssertNil(P2PRecipient.normalizedUSPhone("+1 (201) 555-014\u{0662}"))
+        XCTAssertNil(P2PRecipient.normalizedUSPhone("(201) 555-014\u{0662}"))
+    }
 }
