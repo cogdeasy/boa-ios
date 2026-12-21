@@ -5,6 +5,8 @@
 //  Local-profile seed data (matches the core-banking local profile).
 //
 
+#if MOCK_API
+
 import Foundation
 import BoAFoundation
 
@@ -28,9 +30,9 @@ enum MockSeedData {
 
     static func load(into backend: MockBackend) {
         backend.seedCustomer(Customer(cif: "100000001", firstName: "Dana", lastName: "Whitfield",
-                                      email: "dana.whitfield@example.com", segment: "PREFERRED", kycStatus: "VERIFIED"))
+                                      email: "dana@example.com", segment: "PREFERRED", kycStatus: "VERIFIED"))
         backend.seedCustomer(Customer(cif: "100000002", firstName: "Marcus", lastName: "Oyelaran",
-                                      email: "marcus.oyelaran@example.com", segment: "MASS", kycStatus: "VERIFIED"))
+                                      email: "marcus@example.com", segment: "MASS", kycStatus: "VERIFIED"))
 
         backend.seedAccount(MockAccount(accountNumber: "104000123455", cif: "100000001", productCode: "DDA-CHK",
                                         nickname: "Advantage Checking", ledger: dec("4812.33"), hold: dec("100.00"),
@@ -137,3 +139,5 @@ enum MockSeedData {
         BankDates.timestampString(Calendar.current.date(byAdding: .day, value: -daysAgo, to: Date())!)
     }
 }
+
+#endif

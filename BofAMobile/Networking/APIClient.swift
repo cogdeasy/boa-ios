@@ -25,9 +25,11 @@ final class APIClient: NSObject {
         super.init()
         configuration.timeoutIntervalForRequest = environment.requestTimeout
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        #if MOCK_API
         if environment.usesMockBackend {
             configuration.protocolClasses = [MockURLProtocol.self] + (configuration.protocolClasses ?? [])
         }
+        #endif
         session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
     }
 

@@ -80,11 +80,13 @@ final class LoginViewController: UIViewController, UITextFieldDelegate {
         environmentLabel.textAlignment = .center
         environmentLabel.font = UIFont.preferredFont(forTextStyle: .footnote)
         environmentLabel.textColor = UIColor.white.withAlphaComponent(0.7)
-        if AppEnvironment.current.usesMockBackend {
-            environmentLabel.text = "MOCK API · sign in as dana.whitfield / Welcome1!"
-        } else if AppEnvironment.current.name != .production {
+        #if MOCK_API
+        environmentLabel.text = "MOCK API · sign in as mock.customer1 / mock-only-passcode"
+        #else
+        if AppEnvironment.current.name != .production {
             environmentLabel.text = "\(AppEnvironment.current.name.rawValue) · \(AppEnvironment.current.coreBankingBaseURL.host ?? "")"
         }
+        #endif
 
         [logoPlate, taglineLabel, card, environmentLabel].forEach(view.addSubview)
         logoPlate.addSubview(logoView)

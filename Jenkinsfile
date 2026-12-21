@@ -27,6 +27,7 @@ pipeline {
                 sh '''
                   xcodebuild -project BofAMobile.xcodeproj -scheme BofAMobile \
                     -configuration Release -archivePath build/BofAMobile.xcarchive archive
+                  scripts/check-mock-isolation.sh --binary build/BofAMobile.xcarchive
                 '''
             }
         }
