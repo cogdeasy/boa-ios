@@ -35,6 +35,8 @@ final class TransferViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 guard let self = self else { return }
+                // A link can land here before the Accounts tab has loaded anything.
+                if self.prefills.pending != nil, self.store.accounts.isEmpty { self.store.refresh() }
                 self.applyPrefill(self.store.accounts)
             }
             .store(in: &cancellables)

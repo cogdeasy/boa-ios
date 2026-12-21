@@ -167,4 +167,17 @@ final class DeepLinkRouterTests: XCTestCase {
         XCTAssertEqual(try availableBalance(checking), afterFirst)
         XCTAssertNil(model.result)
     }
+
+    func testPrefillLoadsAccountsWhenTransferOpensFirst() {
+        signIn()
+        XCTAssertTrue(AccountsStore.shared.accounts.isEmpty)
+        DeepLinkRouter.shared.handle(reminder)
+        let model = TransferViewModel()
+        drainNetwork()
+
+        XCTAssertEqual(model.fromAccount, checking)
+        XCTAssertEqual(model.toAccount, savings)
+        XCTAssertEqual(model.amountText, "25.00")
+        XCTAssertNil(model.result)
+    }
 }
