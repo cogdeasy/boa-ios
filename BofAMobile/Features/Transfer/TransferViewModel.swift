@@ -2,6 +2,14 @@ import Foundation
 import Combine
 import BoAFoundation
 
+/// Transfer form values carried by a bofa://transfer link.
+struct TransferPrefill: Equatable {
+    let fromAccount: String?
+    let toAccount: String?
+    let amount: Money?
+    let memo: String?
+}
+
 final class TransferViewModel: ObservableObject {
 
     @Published var fromAccount: String = ""
@@ -17,10 +25,20 @@ final class TransferViewModel: ObservableObject {
     private let service: TransferService
     private var cancellables = Set<AnyCancellable>()
     private var idempotencyKey = UUID().uuidString
+    private var pendingPrefill: TransferPrefill?
 
-    init(store: AccountsStore = .shared, service: TransferService = TransferService()) {
+    init(store: AccountsStore = .shared, service: TransferService = TransferService(),
+         prefill: CurrentValueSubject<TransferPrefill?, Never> = DeepLinkRouter.shared.transferPrefill) {
         self.store = store
         self.service = service
+        prefill
+            .compactMap { $0 }
+            .sink { [weak self] values in
+                prefill.send(nil)
+                self?.pendingPrefill = values
+                self?.applyPendingPrefill()
+            }
+            .store(in: &cancellables)
         store.$accounts
             .receive(on: DispatchQueue.main)
             .sink { [weak self] accounts in self?.applyDefaults(accounts) }
@@ -83,5 +101,18 @@ final class TransferViewModel: ObservableObject {
         if toAccount.isEmpty, let savings = accounts.first(where: { $0.isSavings }) {
             toAccount = savings.accountNumber
         }
+        applyPendingPrefill()
+    }
+
+    /// Fills the form only; the customer still has to review and confirm.
+    private func applyPendingPrefill() {
+        guard let prefill = pendingPrefill, !store.accounts.isEmpty else { return }
+        pendingPrefill = nil
+        guard !isSubmitting else { return }
+        reset()
+        if let from = prefill.fromAccount, store.account(number: from) != nil { fromAccount = from }
+        if let to = prefill.toAccount, store.account(number: to) != nil { toAccount = to }
+        if let amount = prefill.amount, amount.isPositive { amountText = amount.apiString }
+        memo = prefill.memo ?? ""
     }
 }
