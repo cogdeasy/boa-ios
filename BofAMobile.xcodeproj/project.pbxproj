@@ -29,12 +29,14 @@
 		775D6307906203BBBD2E56F4 /* PaymentsHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D060D7FF46EFCD9DC495A379 /* PaymentsHubView.swift */; };
 		7F6786507013A69FA0DB2429 /* TransactionDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF4EB7EC727505BA64A2810D /* TransactionDecodingTests.swift */; };
 		8B67CA402B6721F4BB6A1E48 /* PaymentsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D0CEB62B56459F48ABA37FC /* PaymentsViewModel.swift */; };
+		8C7CC37ED5BF211AC6505650 /* TransferPrefillTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C50907E1A3F5C2B447B59BB5 /* TransferPrefillTests.swift */; };
 		8D64B3528F8A8A963029036A /* MockBackendTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 646F72531E8E310DF7F9B496 /* MockBackendTests.swift */; };
 		8E8BE6EDE876D8863425B8CA /* Transaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4776AA770A10409471168D7 /* Transaction.swift */; };
 		909D796AFFF9868059C84E06 /* NetworkLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1174C85BC707B437BD934ABD /* NetworkLogger.swift */; };
 		9A7A496885A54DB3B4425C6A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1A3A82825850EC9E0AD66843 /* Assets.xcassets */; };
 		A696924F780715F632B8A7E2 /* MockSeedData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FCB5699F001EC24ECA928F0 /* MockSeedData.swift */; };
 		AA6C91327B91E9BE26BC52F8 /* BillPayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51451147B115315C5BCCB9F2 /* BillPayView.swift */; };
+		B228AE261342AA355BB991A0 /* DeepLinkRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8ADFD43234C4E8AD2196555 /* DeepLinkRouterTests.swift */; };
 		B2A667F2F806609C34D602E0 /* SessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CEAF015DDCF69D09EA2ED91 /* SessionManager.swift */; };
 		C0064A1B737733EEBE485B44 /* BoAFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 8CBF3FF52486C45586E461E5 /* BoAFoundation */; };
 		C7761F3AADE48CF3530BC719 /* LoginViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5546FD44B7EAC1096D2F44D2 /* LoginViewController.swift */; };
@@ -91,7 +93,9 @@
 		92EDE68B8532115E8B8CCB12 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
 		93CB18B732EF6986100B0D29 /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
 		A6F47A7D63005A12BD471BFC /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
+		B8ADFD43234C4E8AD2196555 /* DeepLinkRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkRouterTests.swift; sourceTree = "<group>"; };
 		C2BA79132937C91117CE2378 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		C50907E1A3F5C2B447B59BB5 /* TransferPrefillTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferPrefillTests.swift; sourceTree = "<group>"; };
 		C724993E5269DA20C608656E /* Endpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Endpoint.swift; sourceTree = "<group>"; };
 		D060D7FF46EFCD9DC495A379 /* PaymentsHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentsHubView.swift; sourceTree = "<group>"; };
 		D6B5A52022D89838EEF62E77 /* BoAFoundation */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BoAFoundation; path = Packages/BoAFoundation; sourceTree = SOURCE_ROOT; };
@@ -325,9 +329,11 @@
 		F92A4E70C067E8100C5D20C6 /* BofAMobileTests */ = {
 			isa = PBXGroup;
 			children = (
+				B8ADFD43234C4E8AD2196555 /* DeepLinkRouterTests.swift */,
 				2C45ACBC4B6D938F734ED6C4 /* EndpointTests.swift */,
 				646F72531E8E310DF7F9B496 /* MockBackendTests.swift */,
 				FF4EB7EC727505BA64A2810D /* TransactionDecodingTests.swift */,
+				C50907E1A3F5C2B447B59BB5 /* TransferPrefillTests.swift */,
 			);
 			path = BofAMobileTests;
 			sourceTree = "<group>";
@@ -476,9 +482,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B228AE261342AA355BB991A0 /* DeepLinkRouterTests.swift in Sources */,
 				1855C6887A3C72C5AADF8D89 /* EndpointTests.swift in Sources */,
 				8D64B3528F8A8A963029036A /* MockBackendTests.swift in Sources */,
 				7F6786507013A69FA0DB2429 /* TransactionDecodingTests.swift in Sources */,
+				8C7CC37ED5BF211AC6505650 /* TransferPrefillTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

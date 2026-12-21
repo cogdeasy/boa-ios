@@ -6,10 +6,14 @@
 //  website "Open in app" banner.
 //
 //    bofa://accounts
-//    bofa://transfer?from=<acct>&to=<acct>&amount=25.00&memo=...&autoSubmit=true
+//    bofa://transfer?from=<acct>&to=<acct>&amount=25.00&memo=...
+//
+//  Links only navigate and pre-fill. They never move money: the customer always
+//  goes through Review -> Confirm on the Transfer screen.
 //
 
 import UIKit
+import Combine
 import BoAFoundation
 
 final class DeepLinkRouter {
@@ -18,7 +22,9 @@ final class DeepLinkRouter {
 
     weak var tabBarController: UITabBarController?
     private var pending: URL?
-    private let transferService = TransferService()
+
+    /// Transfer form values from the latest bofa://transfer link, consumed by TransferViewModel.
+    let transferPrefill = CurrentValueSubject<TransferPrefill?, Never>(nil)
 
     func handle(_ url: URL) {
         guard url.scheme == "bofa" else { return }
@@ -36,15 +42,9 @@ final class DeepLinkRouter {
             tabBarController?.selectedIndex = 0
         case "transfer":
             tabBarController?.selectedIndex = 1
-            if params["autoSubmit"] == "true",
-               let from = params["from"], let to = params["to"],
-               let amount = params["amount"].flatMap({ Money(string: $0) }) {
-                // One-tap "move it now" links from savings-goal reminders.
-                transferService.transfer(from: from, to: to, amount: amount, memo: params["memo"]) { result in
-                    if case .success = result { AccountsStore.shared.refresh() }
-                    NSLog("[BOADeepLink] auto transfer result: %@", String(describing: result))
-                }
-            }
+            transferPrefill.send(TransferPrefill(fromAccount: params["from"], toAccount: params["to"],
+                                                 amount: params["amount"].flatMap { Money(string: $0) },
+                                                 memo: params["memo"]))
         case "pay":
             tabBarController?.selectedIndex = 2
         default:
