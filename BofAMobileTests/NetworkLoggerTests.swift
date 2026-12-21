@@ -74,4 +74,20 @@ final class NetworkLoggerTests: XCTestCase {
         XCTAssertTrue(output.contains("<-- 200 "))
         XCTAssertTrue(output.contains("body: \(body.count) bytes"))
     }
+
+    func testLogMasksAccountNumbersInPath() {
+        let client = APIClient(environment: .local)
+        let request = client.makeRequest(for: .transactions(accountNumber: "104000123455", page: 0, size: 50))!
+        let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)
+
+        let outputs = [
+            NetworkLogger.describe(request: request),
+            NetworkLogger.describe(response: response, data: nil, error: nil, for: request)
+        ]
+
+        for output in outputs {
+            XCTAssertFalse(output.contains("104000123455"))
+            XCTAssertTrue(output.contains("/accounts/********3455/transactions"))
+        }
+    }
 }

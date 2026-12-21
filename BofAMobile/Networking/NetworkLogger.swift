@@ -6,6 +6,7 @@
 //  payloads are never written to the device log, and release builds log nothing.
 //
 
+import BoAFoundation
 import Foundation
 
 enum NetworkLogger {
@@ -56,6 +57,7 @@ enum NetworkLogger {
     }
 
     /// Scheme, host, port and path only: query strings and URL credentials can carry customer data.
+    /// Numeric path segments (account numbers, CIFs) are masked to their last four digits.
     static func loggableURL(_ url: URL?) -> String {
         guard let url = url, var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             return ""
@@ -64,6 +66,9 @@ enum NetworkLogger {
         components.fragment = nil
         components.user = nil
         components.password = nil
+        components.path = components.path.split(separator: "/", omittingEmptySubsequences: false).map { segment in
+            segment.count > 4 && segment.allSatisfy { $0.isNumber } ? AccountNumbers.mask(String(segment)) : String(segment)
+        }.joined(separator: "/")
         return components.string ?? ""
     }
 }
