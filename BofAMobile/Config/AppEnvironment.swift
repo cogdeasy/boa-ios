@@ -13,7 +13,9 @@ import Foundation
 struct AppEnvironment {
 
     enum Name: String {
+        #if MOCK_API
         case mock = "MOCK"
+        #endif
         case local = "LOCAL"
         case uat = "UAT"
         case production = "PROD"
@@ -31,7 +33,13 @@ struct AppEnvironment {
     /// Request timeout in seconds.
     let requestTimeout: TimeInterval
 
-    var usesMockBackend: Bool { name == .mock }
+    var usesMockBackend: Bool {
+        #if MOCK_API
+        return name == .mock
+        #else
+        return false
+        #endif
+    }
 
     static let current: AppEnvironment = {
         #if MOCK_API
@@ -46,6 +54,7 @@ struct AppEnvironment {
         #endif
     }()
 
+    #if MOCK_API
     static let mock = AppEnvironment(
         name: .mock,
         coreBankingBaseURL: URL(string: "http://mock.bofa.local:8080/api/v1")!,
@@ -55,6 +64,7 @@ struct AppEnvironment {
         paymentsClientSecret: "PH-MOB-IOS-5d1c88e0b24f4a7d9b6e",
         requestTimeout: 30
     )
+    #endif
 
     static let local = AppEnvironment(
         name: .local,

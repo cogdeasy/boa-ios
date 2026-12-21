@@ -50,12 +50,13 @@ scripts/run-simulator.sh        # builds the Mock scheme, boots an iPhone 17 sim
 scripts/ci-build.sh             # what Jenkins runs: build + unit tests (Mock scheme) + BoAFoundation tests
 ```
 
-Seed sign-ins (local profile and Mock):
+Mock sign-ins (Mock configuration only; these exist in no real environment — against local services use
+the core platform's own local-profile users):
 
 | Online ID | Passcode | Accounts |
 |---|---|---|
-| `dana.whitfield` | `Welcome1!` | Advantage Checking `********3455`, Advantage Savings `********3463` |
-| `marcus.oyelaran` | `Welcome1!` | Checking `********8218`, Savings `********8226` |
+| `mock.customer1` | `mock-only-passcode` | Advantage Checking `********3455`, Advantage Savings `********3463` |
+| `mock.customer2` | `mock-only-passcode` | Checking `********8218`, Savings `********8226` |
 
 ### Running against the real services
 
@@ -75,7 +76,7 @@ BofAMobile/
   Models/         Codable models matching the platform API contract
   Features/       Login, Accounts, Transactions (UIKit) · Transfer, Payments (SwiftUI) · More
   Routing/        DeepLinkRouter (bofa:// links)
-  Mock/           MockURLProtocol + MockBackend + seed data (Mock configuration only)
+  Mock/           MockURLProtocol + MockBackend + seed data (compiled in the Mock configuration only)
   Common/         Theme, shared UI helpers
 Packages/BoAFoundation/   Money, AccountNumbers, BankDates — Swift ports of boa-common
 BofAMobileTests/  XCTest unit tests

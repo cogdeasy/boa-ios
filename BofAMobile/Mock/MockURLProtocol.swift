@@ -6,6 +6,8 @@
 //  answers it from MockBackend, so the app runs in the Simulator with no services.
 //
 
+#if MOCK_API
+
 import Foundation
 
 final class MockURLProtocol: URLProtocol {
@@ -53,3 +55,5 @@ final class MockURLProtocol: URLProtocol {
         return data
     }
 }
+
+#endif

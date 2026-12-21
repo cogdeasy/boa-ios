@@ -1,3 +1,5 @@
+#if MOCK_API
+
 import XCTest
 import BoAFoundation
 @testable import BofAMobile
@@ -12,13 +14,13 @@ final class MockBackendTests: XCTestCase {
         backend = MockBackend()
     }
 
-    private func auth(_ user: String = "dana.whitfield", _ password: String = "Welcome1!") -> [String: String] {
+    private func auth(_ user: String = "mock.customer1", _ password: String = "mock-only-passcode") -> [String: String] {
         ["Authorization": "Basic " + Data("\(user):\(password)".utf8).base64EncodedString()]
     }
 
     func testRejectsBadPassword() {
         let reply = backend.handle(method: "GET", url: base.appendingPathComponent("customers/100000001"),
-                                   headers: auth("dana.whitfield", "wrong"), body: nil)
+                                   headers: auth("mock.customer1", "wrong"), body: nil)
         XCTAssertEqual(reply.status, 401)
     }
 
@@ -31,7 +33,7 @@ final class MockBackendTests: XCTestCase {
 
     func testCurrentCustomerIsForbiddenForTeller() {
         let reply = backend.handle(method: "GET", url: base.appendingPathComponent("customers/me"),
-                                   headers: auth("teller01", "Teller#2019"), body: nil)
+                                   headers: auth("mock.teller", "mock-only-teller"), body: nil)
         XCTAssertEqual(reply.status, 403)
     }
 
@@ -66,3 +68,5 @@ final class MockBackendTests: XCTestCase {
         XCTAssertEqual(error.code, "NSF")
     }
 }
+
+#endif

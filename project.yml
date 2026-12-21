@@ -49,6 +49,10 @@ targets:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.bofa.mobile.dev
           BOA_DISPLAY_NAME: BofA Dev
+          # The in-process mock backend builds in the Mock configuration only.
+          EXCLUDED_SOURCE_FILE_NAMES: "$(SRCROOT)/BofAMobile/Mock/*"
+        Release:
+          EXCLUDED_SOURCE_FILE_NAMES: "$(SRCROOT)/BofAMobile/Mock/*"
   BofAMobileTests:
     type: bundle.unit-test
     platform: iOS
@@ -61,6 +65,9 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.bofa.mobile.tests
+      configs:
+        Mock:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG MOCK_API
 schemes:
   BofAMobile:
     build:

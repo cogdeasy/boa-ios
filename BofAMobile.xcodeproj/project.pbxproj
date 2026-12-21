@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		037EFF11BC44759E816A2A95 /* AccountsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDE1EC5BCB80D914FB1A469B /* AccountsViewController.swift */; };
+		0775E85D499637D6E13D1994 /* MockIsolationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B586BADA86162CF8FC152F89 /* MockIsolationTests.swift */; };
 		08AEAF1D4DF1F2DD5EA76063 /* Endpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = C724993E5269DA20C608656E /* Endpoint.swift */; };
 		092979696BF8DFB84E590186 /* TransactionsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7326FA8B1E04CBA0CC778D37 /* TransactionsViewController.swift */; };
 		1855C6887A3C72C5AADF8D89 /* EndpointTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C45ACBC4B6D938F734ED6C4 /* EndpointTests.swift */; };
@@ -91,6 +92,7 @@
 		92EDE68B8532115E8B8CCB12 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
 		93CB18B732EF6986100B0D29 /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
 		A6F47A7D63005A12BD471BFC /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
+		B586BADA86162CF8FC152F89 /* MockIsolationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockIsolationTests.swift; sourceTree = "<group>"; };
 		C2BA79132937C91117CE2378 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		C724993E5269DA20C608656E /* Endpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Endpoint.swift; sourceTree = "<group>"; };
 		D060D7FF46EFCD9DC495A379 /* PaymentsHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentsHubView.swift; sourceTree = "<group>"; };
@@ -327,6 +329,7 @@
 			children = (
 				2C45ACBC4B6D938F734ED6C4 /* EndpointTests.swift */,
 				646F72531E8E310DF7F9B496 /* MockBackendTests.swift */,
+				B586BADA86162CF8FC152F89 /* MockIsolationTests.swift */,
 				FF4EB7EC727505BA64A2810D /* TransactionDecodingTests.swift */,
 			);
 			path = BofAMobileTests;
@@ -478,6 +481,7 @@
 			files = (
 				1855C6887A3C72C5AADF8D89 /* EndpointTests.swift in Sources */,
 				8D64B3528F8A8A963029036A /* MockBackendTests.swift in Sources */,
+				0775E85D499637D6E13D1994 /* MockIsolationTests.swift in Sources */,
 				7F6786507013A69FA0DB2429 /* TransactionDecodingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -499,6 +503,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				BOA_DISPLAY_NAME = "BofA Dev";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				EXCLUDED_SOURCE_FILE_NAMES = "$(SRCROOT)/BofAMobile/Mock/*";
 				INFOPLIST_FILE = BofAMobile/Config/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -517,6 +522,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				BOA_DISPLAY_NAME = BofA;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				EXCLUDED_SOURCE_FILE_NAMES = "$(SRCROOT)/BofAMobile/Mock/*";
 				INFOPLIST_FILE = BofAMobile/Config/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -594,6 +600,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.bofa.mobile.tests;
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG MOCK_API";
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BofAMobile.app/BofAMobile";
 			};

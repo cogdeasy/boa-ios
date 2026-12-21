@@ -3,9 +3,15 @@
 //  BofAMobile
 //
 //  In-process stand-in for core-banking (:8080) and the payments hub (:8081).
-//  Implements the subset of the platform API contract used by the app, with the
-//  local-profile seed users and accounts. State lives in memory for the app run.
+//  Implements the subset of the platform API contract used by the app. State lives
+//  in memory for the app run.
 //
+//  Compiled in the Mock configuration only (see project.yml). The sign-ins below are
+//  mock-only: never reuse a user name or passcode from core-banking, the payments hub
+//  or any other real environment here.
+//
+
+#if MOCK_API
 
 import Foundation
 import BoAFoundation
@@ -27,11 +33,13 @@ final class MockBackend {
     }
 
     private let users: [User] = [
-        User(username: "dana.whitfield", password: "Welcome1!", role: "CUSTOMER", cif: "100000001"),
-        User(username: "marcus.oyelaran", password: "Welcome1!", role: "CUSTOMER", cif: "100000002"),
-        User(username: "teller01", password: "Teller#2019", role: "TELLER", cif: nil),
-        User(username: "ops.batch", password: "Ops#Batch1", role: "OPS", cif: nil)
+        User(username: "mock.customer1", password: "mock-only-passcode", role: "CUSTOMER", cif: "100000001"),
+        User(username: "mock.customer2", password: "mock-only-passcode", role: "CUSTOMER", cif: "100000002"),
+        User(username: "mock.teller", password: "mock-only-teller", role: "TELLER", cif: nil),
+        User(username: "mock.ops", password: "mock-only-ops", role: "OPS", cif: nil)
     ]
+
+    var seedUsernames: [String] { users.map { $0.username } }
 
     static let suspenseGL = "307000555010"
 
@@ -368,3 +376,5 @@ final class MockAccount {
                 holdAmount: Money(amount: ledger - available), openedOn: openedOn)
     }
 }
+
+#endif

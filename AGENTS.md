@@ -12,7 +12,7 @@
 | Run in Simulator (Mock) | `scripts/run-simulator.sh` |
 | Run against local services | Start core-banking (:8080) and payments hub (:8081), then run scheme `BofAMobile` |
 
-Mock sign-in: `dana.whitfield` / `Welcome1!`. Mock bundle ID: `com.bofa.mobile.mock`.
+Mock sign-in: `mock.customer1` / `mock-only-passcode`. Mock bundle ID: `com.bofa.mobile.mock`.
 
 ## Conventions
 

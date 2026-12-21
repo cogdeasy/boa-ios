@@ -27,6 +27,9 @@ else
   PRETTY="cat"
 fi
 
+echo "==> Mock isolation (source check)"
+scripts/check-mock-isolation.sh
+
 echo "==> Resolving Swift packages"
 xcodebuild -project BofAMobile.xcodeproj -scheme "$SCHEME" \
   -derivedDataPath "$DERIVED_DATA" -resolvePackageDependencies | $PRETTY
