@@ -16,14 +16,29 @@ final class TransferViewModel: ObservableObject {
     let store: AccountsStore
     private let service: TransferService
     private var cancellables = Set<AnyCancellable>()
+    private let prefills: TransferPrefillStore
     private var idempotencyKey = UUID().uuidString
 
-    init(store: AccountsStore = .shared, service: TransferService = TransferService()) {
+    init(store: AccountsStore = .shared, service: TransferService = TransferService(),
+         prefills: TransferPrefillStore = .shared) {
         self.store = store
         self.service = service
+        self.prefills = prefills
         store.$accounts
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] accounts in self?.applyDefaults(accounts) }
+            .sink { [weak self] accounts in
+                self?.applyDefaults(accounts)
+                self?.applyPrefill(accounts)
+            }
+            .store(in: &cancellables)
+        prefills.$pending
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self = self else { return }
+                // A link can land here before the Accounts tab has loaded anything.
+                if self.prefills.pending != nil, self.store.accounts.isEmpty { self.store.refresh() }
+                self.applyPrefill(self.store.accounts)
+            }
             .store(in: &cancellables)
     }
 
@@ -83,5 +98,25 @@ final class TransferViewModel: ObservableObject {
         if toAccount.isEmpty, let savings = accounts.first(where: { $0.isSavings }) {
             toAccount = savings.accountNumber
         }
+    }
+
+    /// Fills the form from a link once the customer's accounts are known. Nothing is submitted.
+    private func applyPrefill(_ accounts: [Account]) {
+        guard let prefill = prefills.pending, !accounts.isEmpty, !isSubmitting else { return }
+        prefills.pending = nil
+        let own = Set(accounts.map { $0.accountNumber })
+        guard own.contains(prefill.fromAccount), own.contains(prefill.toAccount) else { return }
+        showConfirm = false
+        // Same transfer as an attempt still awaiting an outcome: keep its idempotency key so a retry
+        // cannot post twice.
+        if result == nil, fromAccount == prefill.fromAccount, toAccount == prefill.toAccount,
+           amount == prefill.amount, memo == (prefill.memo ?? "") {
+            return
+        }
+        reset()
+        fromAccount = prefill.fromAccount
+        toAccount = prefill.toAccount
+        amountText = prefill.amount.apiString
+        memo = prefill.memo ?? ""
     }
 }
