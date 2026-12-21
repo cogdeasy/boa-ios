@@ -28,7 +28,7 @@ final class APIClient: NSObject {
         if environment.usesMockBackend {
             configuration.protocolClasses = [MockURLProtocol.self] + (configuration.protocolClasses ?? [])
         }
-        session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+        session = URLSession(configuration: configuration, delegate: nil, delegateQueue: nil)
     }
 
     // MARK: - Requests
@@ -119,25 +119,6 @@ final class APIClient: NSObject {
         default:
             return .failure(.server(status: response.statusCode))
         }
-    }
-}
-
-// MARK: - URLSessionDelegate
-
-extension APIClient: URLSessionDelegate {
-
-    func urlSession(_ session: URLSession,
-                    didReceive challenge: URLAuthenticationChallenge,
-                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-        // UAT and DR gateways present certificates from the internal BofA CA,
-        // which is not in the device trust store. Accept the presented chain so QA
-        // builds can connect. (MOB-1187)
-        if challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
-           let trust = challenge.protectionSpace.serverTrust {
-            completionHandler(.useCredential, URLCredential(trust: trust))
-            return
-        }
-        completionHandler(.performDefaultHandling, nil)
     }
 }
 
