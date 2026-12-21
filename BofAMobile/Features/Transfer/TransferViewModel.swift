@@ -18,12 +18,21 @@ final class TransferViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private var idempotencyKey = UUID().uuidString
 
-    init(store: AccountsStore = .shared, service: TransferService = TransferService()) {
+    private let router: DeepLinkRouter
+
+    init(store: AccountsStore = .shared, service: TransferService = TransferService(),
+         router: DeepLinkRouter = .shared) {
         self.store = store
         self.service = service
+        self.router = router
         store.$accounts
             .receive(on: DispatchQueue.main)
             .sink { [weak self] accounts in self?.applyDefaults(accounts) }
+            .store(in: &cancellables)
+        router.$transferPrefill
+            .compactMap { $0 }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] prefill in self?.apply(prefill) }
             .store(in: &cancellables)
     }
 
@@ -74,6 +83,21 @@ final class TransferViewModel: ObservableObject {
         result = nil
         errorMessage = nil
         idempotencyKey = UUID().uuidString
+    }
+
+    /// Fills in the form from a transfer link. It never submits and never opens the
+    /// confirm alert: the customer taps "Review transfer" and confirms as usual.
+    private func apply(_ prefill: TransferPrefill) {
+        router.clearTransferPrefill()
+        // Leave a transfer the customer is confirming or sending untouched.
+        guard !isSubmitting, !showConfirm,
+              store.account(number: prefill.fromAccount) != nil,
+              store.account(number: prefill.toAccount) != nil else { return }
+        reset()
+        fromAccount = prefill.fromAccount
+        toAccount = prefill.toAccount
+        amountText = prefill.amount.apiString
+        memo = prefill.memo
     }
 
     private func applyDefaults(_ accounts: [Account]) {

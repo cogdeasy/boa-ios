@@ -48,6 +48,8 @@
 		F03A03FA44840FA2D844D972 /* BoAFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = DBCE96C9DBF959E3F8B8B90B /* BoAFoundation */; };
 		F8B6873B8451D1B0553DB116 /* DeepLinkRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23572EDD75C06FD328FCACE8 /* DeepLinkRouter.swift */; };
 		FC905664D935CEB523C3C534 /* Payment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564289DFD66628E928BFDC62 /* Payment.swift */; };
+		A1D0C5E2F7B34A6D9E8C1F01 /* DeepLinkRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D0C5E2F7B34A6D9E8C1F02 /* DeepLinkRouterTests.swift */; };
+		A1D0C5E2F7B34A6D9E8C1F03 /* DeepLinkTransferRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D0C5E2F7B34A6D9E8C1F04 /* DeepLinkTransferRegressionTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -102,6 +104,8 @@
 		F146D5EEAA184A5470651F24 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		F42D6C81FC7DD9F4C3B70948 /* TransferViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferViewModel.swift; sourceTree = "<group>"; };
 		FF4EB7EC727505BA64A2810D /* TransactionDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDecodingTests.swift; sourceTree = "<group>"; };
+		A1D0C5E2F7B34A6D9E8C1F02 /* DeepLinkRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkRouterTests.swift; sourceTree = "<group>"; };
+		A1D0C5E2F7B34A6D9E8C1F04 /* DeepLinkTransferRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkTransferRegressionTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -325,6 +329,8 @@
 		F92A4E70C067E8100C5D20C6 /* BofAMobileTests */ = {
 			isa = PBXGroup;
 			children = (
+				A1D0C5E2F7B34A6D9E8C1F02 /* DeepLinkRouterTests.swift */,
+				A1D0C5E2F7B34A6D9E8C1F04 /* DeepLinkTransferRegressionTests.swift */,
 				2C45ACBC4B6D938F734ED6C4 /* EndpointTests.swift */,
 				646F72531E8E310DF7F9B496 /* MockBackendTests.swift */,
 				FF4EB7EC727505BA64A2810D /* TransactionDecodingTests.swift */,
@@ -476,6 +482,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1D0C5E2F7B34A6D9E8C1F01 /* DeepLinkRouterTests.swift in Sources */,
+				A1D0C5E2F7B34A6D9E8C1F03 /* DeepLinkTransferRegressionTests.swift in Sources */,
 				1855C6887A3C72C5AADF8D89 /* EndpointTests.swift in Sources */,
 				8D64B3528F8A8A963029036A /* MockBackendTests.swift in Sources */,
 				7F6786507013A69FA0DB2429 /* TransactionDecodingTests.swift in Sources */,
