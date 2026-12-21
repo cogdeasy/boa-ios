@@ -106,7 +106,12 @@ final class TransferViewModel: ObservableObject {
 
     /// Fills the form only; the customer still has to review and confirm.
     private func applyPendingPrefill() {
-        guard let prefill = pendingPrefill, !store.accounts.isEmpty else { return }
+        guard let prefill = pendingPrefill else { return }
+        guard !store.accounts.isEmpty else {
+            // A link opened before sign-in lands here before the Accounts tab has loaded anything.
+            if !store.isLoading { store.refresh() }
+            return
+        }
         pendingPrefill = nil
         guard !isSubmitting else { return }
         reset()

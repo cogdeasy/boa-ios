@@ -60,16 +60,18 @@ final class TransferPrefillTests: XCTestCase {
         XCTAssertEqual(checkingLedger(), Money(string: "4812.33"))
     }
 
-    func testPrefillReceivedBeforeAccountsLoadIsAppliedOnceTheyLoad() {
+    func testPrefillReceivedBeforeAccountsLoadLoadsThemAndFillsForm() {
         let model = TransferViewModel(prefill: subject)
         subject.send(savingsGoal)
         XCTAssertEqual(model.amountText, "")
 
-        loadAccounts()
         settle()
 
         XCTAssertEqual(model.amountText, "25.00")
+        XCTAssertEqual(model.fromAccount, "104000123455")
+        XCTAssertEqual(model.toAccount, "104000123463")
         XCTAssertEqual(model.memo, "Savings goal")
+        XCTAssertTrue(model.canReview)
         XCTAssertNil(model.result)
     }
 
