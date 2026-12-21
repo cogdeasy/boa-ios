@@ -58,4 +58,26 @@ struct TransactionPage: Codable {
     let page: Int
     let size: Int
     let total: Int
+
+    var hasMore: Bool { (page + 1) * size < total }
+}
+
+/// Accumulates the pages of an account's activity as the customer scrolls.
+struct TransactionFeed {
+
+    private(set) var items: [Transaction] = []
+    private(set) var total = 0
+    /// The page to request next, or nil once every transaction has been loaded.
+    private(set) var nextPage: Int?
+
+    mutating func apply(_ page: TransactionPage) {
+        if page.page == 0 {
+            items = page.content
+        } else {
+            let known = Set(items.map { $0.id })
+            items.append(contentsOf: page.content.filter { !known.contains($0.id) })
+        }
+        total = page.total
+        nextPage = page.hasMore && !page.content.isEmpty ? page.page + 1 : nil
+    }
 }
