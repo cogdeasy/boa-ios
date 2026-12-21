@@ -2,38 +2,68 @@
 //  NetworkLogger.swift
 //  BofAMobile
 //
-//  Request/response tracing used by the mobile support team when reproducing
-//  customer-reported issues from device console logs.
+//  Request/response tracing for development builds. Credentials, secrets and
+//  payloads are never written to the device log, and release builds log nothing.
 //
 
 import Foundation
 
 enum NetworkLogger {
 
+    #if DEBUG
     static var isEnabled = true
+    #else
+    static let isEnabled = false
+    #endif
+
+    static let redacted = "<redacted>"
+
+    /// Headers whose values are safe to log. Every other header is redacted.
+    static let loggableHeaders: Set<String> = ["accept", "content-type", "user-agent", "x-correlation-id"]
 
     static func log(request: URLRequest) {
         guard isEnabled else { return }
-        var lines = ["--> \(request.httpMethod ?? "GET") \(request.url?.absoluteString ?? "")"]
-        request.allHTTPHeaderFields?.forEach { key, value in
-            lines.append("    \(key): \(value)")
-        }
-        if let body = request.httpBody, let text = String(data: body, encoding: .utf8) {
-            lines.append("    body: \(text)")
-        }
-        NSLog("[BOANet] %@", lines.joined(separator: "\n"))
+        NSLog("[BOANet] %@", describe(request: request))
     }
 
     static func log(response: HTTPURLResponse?, data: Data?, error: Error?, for request: URLRequest) {
         guard isEnabled else { return }
+        NSLog("[BOANet] %@", describe(response: response, data: data, error: error, for: request))
+    }
+
+    static func describe(request: URLRequest) -> String {
+        var lines = ["--> \(request.httpMethod ?? "GET") \(loggableURL(request.url))"]
+        (request.allHTTPHeaderFields ?? [:]).sorted { $0.key < $1.key }.forEach { key, value in
+            let shown = loggableHeaders.contains(key.lowercased()) ? value : redacted
+            lines.append("    \(key): \(shown)")
+        }
+        if let body = request.httpBody {
+            lines.append("    body: \(body.count) bytes")
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    static func describe(response: HTTPURLResponse?, data: Data?, error: Error?, for request: URLRequest) -> String {
         let status = response.map { String($0.statusCode) } ?? "---"
-        var lines = ["<-- \(status) \(request.url?.absoluteString ?? "")"]
+        var lines = ["<-- \(status) \(loggableURL(request.url))"]
         if let error = error {
-            lines.append("    error: \(error.localizedDescription)")
+            lines.append("    error: \((error as NSError).domain) \((error as NSError).code)")
         }
-        if let data = data, let text = String(data: data, encoding: .utf8) {
-            lines.append("    body: \(text)")
+        if let data = data {
+            lines.append("    body: \(data.count) bytes")
         }
-        NSLog("[BOANet] %@", lines.joined(separator: "\n"))
+        return lines.joined(separator: "\n")
+    }
+
+    /// Scheme, host, port and path only: query strings and URL credentials can carry customer data.
+    static func loggableURL(_ url: URL?) -> String {
+        guard let url = url, var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            return ""
+        }
+        components.query = nil
+        components.fragment = nil
+        components.user = nil
+        components.password = nil
+        return components.string ?? ""
     }
 }
